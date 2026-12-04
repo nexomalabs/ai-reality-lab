@@ -13,11 +13,8 @@ function Check($name, $ok, $detail) {
     else { Write-Host "  FAIL  $name  $detail" -ForegroundColor Red; $script:fails++ }
 }
 
-if (-not (Test-Path $py)) {
-    Write-Host "Creating .venv ..."
-    python -m venv .venv
-}
-& $py -m pip install --quiet --disable-pip-version-check -r requirements.txt
+& "$PSScriptRoot\setup.ps1"   # .venv + requirements + face model
+if ($LASTEXITCODE -ne 0) { exit 1 }
 
 Write-Host "`n[1/3] assets"
 $out = & $py demos/fetch_assets.py

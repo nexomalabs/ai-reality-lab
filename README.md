@@ -72,32 +72,53 @@ No AI service, no API key, no internet after the first download (the 232 KB face
 
 ## Run it
 
+Run every command from the `ai-reality-lab` folder (the one with this README), in PowerShell.
+
 ```powershell
 git clone https://github.com/nexomalabs/ai-reality-lab
 cd ai-reality-lab
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force   # lets this window run the .ps1 scripts
-.\scripts\test-demo.ps1                                  # creates .venv, downloads the model, 9 checks → ALL CHECKS PASSED
-.\.venv\Scripts\python.exe demos\track_crowd.py          # plays it (space = pause, q = quit)
-.\.venv\Scripts\python.exe demos\track_crowd.py --speed 0.5   # slow motion
-.\scripts\run-side-photo.ps1                              # the sample photo, then explains: "State changes: 82"
-.\scripts\run-side-photo.ps1 -Photo C:\path\to\photo.jpg  # any photo: runs it and explains the result (6 state changes = clean)
+.\scripts\test-demo.ps1                              # first time: creates .venv, installs requirements, downloads the model, 9 checks → ALL CHECKS PASSED
+.\.venv\Scripts\python.exe demos\track_crowd.py      # plays the experiment in a window and saves the results
 ```
 
-## Try it with your own photo
+You can also start with any other command below: the scripts set everything up on the first run, and `track_crowd.py`
+downloads the face model itself if it's missing.
 
-Every command, every option and example photos (good and bad) are in [`demos/README.md`](demos/README.md).
+### Every command
+
+| Command | What it does |
+|---|---|
+| `.\.venv\Scripts\python.exe demos\track_crowd.py` | plays the sample photo in a window **and** saves the results |
+| `.\.venv\Scripts\python.exe demos\track_crowd.py --speed 0.5` | slow motion (above `1` it's limited by how fast your PC computes the frames) |
+| `.\.venv\Scripts\python.exe demos\track_crowd.py --no-window` | doesn't play it, just computes and saves (fast) |
+| `.\.venv\Scripts\python.exe demos\track_crowd.py --photo C:\path\to\my-photo.jpg` | your own photo instead of the sample |
+| `.\scripts\run-side-photo.ps1` | plays the sample photo, then explains: *State changes: 82 (a clean, front-facing photo gives 6)* |
+| `.\scripts\run-side-photo.ps1 -Photo C:\path\to\my-photo.jpg` | the same for your photo (add `-NoWindow` or `-Speed 0.5` if you like) |
+| `.\scripts\setup.ps1` | only the setup: `.venv`, `requirements.txt`, the face model (safe to run again) |
+| `.\scripts\test-demo.ps1` | the setup, then 9 checks |
+
+In the window: **space** = pause / continue, **q** or **Esc** = quit.
+
+Every full run saves 3 files: `.mp4` (the whole run), `.png` (4 snapshots: TRACKING → PREDICTING → LOST → TRACKING)
+and `.md` (what happened + numbers). The sample photo's run is `results\track-crowd.*`.
+
+## Try it with your own photo
 
 Any photo with **one clear face** works: a selfie, a team photo crop, a portrait.
 
 ```powershell
-.\.venv\Scripts\python.exe demos\track_crowd.py --photo C:\path\to\my-photo.jpg
+.\scripts\run-side-photo.ps1 -Photo C:\path\to\my-photo.jpg                   # plays it and counts the state changes
+.\.venv\Scripts\python.exe demos\track_crowd.py --photo C:\path\to\my-photo.jpg  # or run it directly
 ```
 
 - The AI finds the face first, then the code cuts the same head-and-shoulders frame and scales the face to 90 px,
   so the room, the timing and the rules stay exactly the same. Only the **scores** change: that's the AI part.
-- Your run is saved as `results/track-crowd-my-photo.png | .md | .mp4` (named after your file) and never overwrites the sample photo's result.
-  Those files are in `.gitignore`: your face stays on your machine.
+- Your run is saved as `results\track-crowd-my-photo.png | .md | .mp4` (named after your file) and never overwrites the sample photo's result.
+  Those files are in `.gitignore`: your face stays on your machine. To keep photos inside the project, put them in
+  `demos\assets\` (also git-ignored).
 - No face found? You get a clear message instead of a crash. Use a photo looking at the camera, in good light.
+- **6 state changes = a clean run.** Far more than 6 means the score sits on the 0.90 cut-off, like the sample photo.
 - Use a **close-up**: face at least ~100 px wide. A face of 24 px from a wide shot gets enlarged 3.7x, turns blurry and scores
   around 0.89-0.91, right on the cut-off, so the system flips between tracking and predicting (the script warns you).
   That's a real lesson too: a threshold tuned on one kind of image can fail on another.
@@ -113,8 +134,23 @@ Any photo with **one clear face** works: a selfie, a team photo crop, a portrait
 - The Kalman filter only knows position and speed. It never saw a face: that's why it needs the AI, and the AI needs it.
 - `running scripts is disabled on this system`? That's Windows' default for `.ps1` files: run the `Set-ExecutionPolicy -Scope Process ...`
   line from "Run it" first. It only changes that one PowerShell window.
+- `Missing Python package: cv2`? You ran it with a Python that doesn't have the requirements: run `.\scripts\setup.ps1` once,
+  then use `.\.venv\Scripts\python.exe`.
 - Pressing **q** before the end keeps the last full run's `.png` and `.md` (only a full run saves them).
 - Model: YuNet, OpenCV Zoo, MIT license.
+
+## What's in the repo
+
+| File | What |
+|---|---|
+| `demos/track_crowd.py` | the experiment: AI (YuNet) + tracking (Kalman filter) + rules |
+| `demos/fetch_assets.py` | downloads the YuNet face model, checks SHA-256 (`track_crowd.py` calls it when the model is missing) |
+| `demos/sample/me.png` + `LICENSE.md` | the sample photo (not MIT: demo use only) |
+| `demos/assets/` | created on the first run: the face model + any photos you add (git-ignored) |
+| `scripts/setup.ps1` | `.venv` + `requirements.txt` + the face model; the other scripts run it first |
+| `scripts/test-demo.ps1` | the setup, then 9 checks |
+| `scripts/run-side-photo.ps1` | runs any `-Photo` (default: the sample) and explains the result |
+| `results/track-crowd.png` + `.md` | the sample photo's run (the image above) |
 
 ## License
 
