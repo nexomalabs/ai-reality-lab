@@ -3,7 +3,7 @@
     python demos/fetch_assets.py
 
 - face_detection_yunet_2023mar.onnx: OpenCV's YuNet face detector (MIT license, opencv_zoo), 232 KB
-(The sample photo is not downloaded: it ships with the repo, demos/sample/me.jpg.)
+(The sample photo is not downloaded: it ships with the repo, demos/sample/me.png.)
 """
 import hashlib
 import sys
@@ -23,6 +23,19 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def download(url, path):
+    """Download to a .part file first, so a broken connection never leaves half a model behind."""
+    part = path.with_name(path.name + ".part")
+    try:
+        urllib.request.urlretrieve(url, part)
+    except OSError as e:  # no internet, proxy, HTTP error
+        part.unlink(missing_ok=True)
+        print(f"BAD  {path.name}: download failed ({e}). Check your internet connection and run again.")
+        return False
+    part.replace(path)
+    return True
+
+
 def main():
     ASSETS.mkdir(exist_ok=True)
     ok = True
@@ -30,12 +43,15 @@ def main():
         path = ASSETS / name
         if not path.exists():
             print(f"downloading {name} ...")
-            urllib.request.urlretrieve(url, path)
+            if not download(url, path):
+                ok = False
+                continue
         good = sha256(path) == expected
         ok &= good
         print(f"{'OK  ' if good else 'BAD '} {name} ({path.stat().st_size:,} bytes)")
         if not good:
-            print(f"     checksum differs: delete {path} and run again")
+            path.unlink()
+            print("     checksum differs: deleted it, run again to download a fresh copy")
     return 0 if ok else 1
 
 

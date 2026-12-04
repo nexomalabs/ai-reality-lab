@@ -17,8 +17,16 @@ import sys
 import time
 from pathlib import Path
 
-import cv2
-import numpy as np
+try:
+    import cv2
+    import numpy as np
+except ImportError as e:  # run with a Python that doesn't have the requirements yet
+    sys.exit(f"Missing Python package: {e.name}. From the ai-reality-lab folder, run once:\n"
+             "    .\\scripts\\setup.ps1                          (creates .venv, installs requirements.txt)\n"
+             "then:\n"
+             "    .\\.venv\\Scripts\\python.exe demos\\track_crowd.py")
+
+import fetch_assets  # same folder
 
 HERE = Path(__file__).resolve().parent
 MODEL = HERE / "assets" / "face_detection_yunet_2023mar.onnx"
@@ -261,7 +269,20 @@ def overlay(frame, f, score, box, state, center, size, missed, speed):
 
 # ---------------------------------------------------------------- run it
 
+def ensure_model():
+    """The face model isn't in the repo: download it on the first run, checksum-verified."""
+    _, expected = fetch_assets.FILES[MODEL.name]
+    if MODEL.exists() and fetch_assets.sha256(MODEL) == expected:
+        return
+    print("First run: getting the face model (232 KB) ...")
+    MODEL.unlink(missing_ok=True)  # a broken or partial copy
+    if fetch_assets.main() != 0:
+        sys.exit("Couldn't get the face model. Check your internet connection, then run again.")
+    print()
+
+
 def run(window, speed, photo):
+    ensure_model()
     photo = Path(photo).resolve()  # so demos\sample\me.png typed by hand is still the sample photo
     sprite, mask = person_sprite(photo)
     ai, rules = AI(), Rules()

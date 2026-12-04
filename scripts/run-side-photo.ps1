@@ -9,7 +9,9 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
 $py = Join-Path $root ".venv\Scripts\python.exe"
-if (-not (Test-Path $py)) { Write-Host "No .venv yet: run .\scripts\test-demo.ps1 first." -ForegroundColor Red; exit 1 }
+& "$PSScriptRoot\setup.ps1"   # first run on a fresh clone: .venv + requirements + face model
+if ($LASTEXITCODE -ne 0) { exit 1 }
+Set-Location $root
 if (-not (Test-Path $Photo)) { Write-Host "Missing $Photo : put the photo in demos\assets\ or pass -Photo <file>." -ForegroundColor Red; exit 1 }
 
 $speedText = $Speed.ToString([Globalization.CultureInfo]::InvariantCulture)
