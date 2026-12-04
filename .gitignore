@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+# the face model (downloaded by demos/fetch_assets.py, checksum-verified) + your own photos
+demos/assets/
+# the sample photo stays on this machine
+demos/sample/me.jpg
+# the video is rebuilt by demos/track_crowd.py; the .png and .md are what the slides use
+results/*.mp4
+# runs with your own photo (--photo): your face stays on your machine
+results/track-crowd-*
+# the talk's slides, speaker script and YouTube kit stay private (local only)
+presentation/
