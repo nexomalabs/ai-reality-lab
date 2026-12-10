@@ -65,14 +65,16 @@ changed. Give it your own clear close-up (below) and you get the clean 6.
 
 | Tool | Version tested | Why |
 |---|---|---|
-| Windows 11 + PowerShell | 5.1 | all commands below |
+| Windows 11 + PowerShell | 5.1 | the `.ps1` commands below |
+| or macOS / Linux + bash | bash 3.2+ (the macOS default) | the `.sh` commands in [macOS / Linux](#macos--linux): same scripts, same results |
 | Python | 3.12 | the experiment (`opencv-python`, `numpy` pinned in `requirements.txt`) |
 
 No AI service, no API key, no internet after the first download (the 232 KB face model).
 
 ## Run it
 
-Run every command from the `ai-reality-lab` folder (the one with this README), in PowerShell.
+Run every command from the `ai-reality-lab` folder (the one with this README), in PowerShell
+(on macOS / Linux: [the same in bash](#macos--linux)).
 
 ```powershell
 git clone https://github.com/nexomalabs/ai-reality-lab
@@ -103,6 +105,22 @@ In the window: **space** = pause / continue, **q** or **Esc** = quit.
 Every full run saves 3 files: `.mp4` (the whole run), `.png` (4 snapshots: TRACKING → PREDICTING → LOST → TRACKING)
 and `.md` (what happened + numbers). The sample photo's run is `results\track-crowd.*`.
 
+### macOS / Linux
+
+The same three scripts as `.sh`, in Terminal. They need Python 3.12 (macOS: `brew install python@3.12` or python.org;
+Ubuntu: `sudo apt install python3.12-venv`).
+
+```bash
+git clone https://github.com/nexomalabs/ai-reality-lab
+cd ai-reality-lab
+./scripts/test-demo.sh                                  # first time: creates .venv, installs requirements, downloads the model, 9 checks → ALL CHECKS PASSED
+.venv/bin/python demos/track_crowd.py                   # plays the experiment in a window and saves the results
+./scripts/run-side-photo.sh                             # the sample photo, then: State changes: 82
+./scripts/run-side-photo.sh --photo ~/Pictures/me.jpg   # your photo (add --no-window or --speed 0.5 if you like)
+```
+
+Any `.\.venv\Scripts\python.exe demos\track_crowd.py ...` command above is `.venv/bin/python demos/track_crowd.py ...` here.
+
 ## Try it with your own photo
 
 Any photo with **one clear face** works: a selfie, a team photo crop, a portrait.
@@ -110,6 +128,10 @@ Any photo with **one clear face** works: a selfie, a team photo crop, a portrait
 ```powershell
 .\scripts\run-side-photo.ps1 -Photo C:\path\to\my-photo.jpg                   # plays it and counts the state changes
 .\.venv\Scripts\python.exe demos\track_crowd.py --photo C:\path\to\my-photo.jpg  # or run it directly
+```
+
+```bash
+./scripts/run-side-photo.sh --photo ~/Pictures/my-photo.jpg                   # macOS / Linux
 ```
 
 - The AI finds the face first, then the code cuts the same head-and-shoulders frame and scales the face to 90 px,
