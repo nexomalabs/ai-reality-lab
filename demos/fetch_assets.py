@@ -31,6 +31,8 @@ def download(url, path):
     except OSError as e:  # no internet, proxy, HTTP error
         part.unlink(missing_ok=True)
         print(f"BAD  {path.name}: download failed ({e}). Check your internet connection and run again.")
+        if "CERTIFICATE_VERIFY_FAILED" in str(e):  # Python from python.org on macOS ships without certificates
+            print("     macOS: open Finder > Applications > Python 3.12 > Install Certificates.command, then run again.")
         return False
     part.replace(path)
     return True

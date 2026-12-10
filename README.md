@@ -66,10 +66,37 @@ changed. Give it your own clear close-up (below) and you get the clean 6.
 | Tool | Version tested | Why |
 |---|---|---|
 | Windows 11 + PowerShell | 5.1 | the `.ps1` commands below |
-| or macOS / Linux + bash | bash 3.2+ (the macOS default) | the `.sh` commands in [macOS / Linux](#macos--linux): same scripts, same results |
-| Python | 3.12 | the experiment (`opencv-python`, `numpy` pinned in `requirements.txt`) |
+| or macOS 15 (Sequoia)+ / Linux + bash | bash 3.2+ (the macOS default) | the `.sh` commands in [macOS / Linux](#macos--linux): same scripts, same results |
+| Git | any | to download (clone) this repo |
+| Python | 3.12 (3.13+ also works, **3.11 and older don't**) | the experiment (`opencv-python`, `numpy` pinned in `requirements.txt`) |
 
 No AI service, no API key, no internet after the first download (the 232 KB face model).
+
+### First time? Install these first
+
+Never used Git or Python? Do the steps for your computer once. Each one ends with a check: if it prints what's shown, you're ready.
+
+**Windows 11**
+
+1. Open **PowerShell**: Start menu, type `PowerShell`, Enter.
+2. **Git**: download it from [git-scm.com/download/win](https://git-scm.com/download/win) and install with the default options.
+   Close and reopen PowerShell, then check: `git --version` → `git version 2.x`
+3. **Python 3.12**: download "Windows installer (64-bit)" for 3.12 from [python.org/downloads/windows](https://www.python.org/downloads/windows/).
+   On the installer's first screen, **tick "Add python.exe to PATH"**, then Install Now.
+   Close and reopen PowerShell, then check: `python --version` → `Python 3.12.x`
+
+**macOS**: needs **macOS 15 (Sequoia) or newer** (Apple menu → About This Mac). The OpenCV version used here doesn't install on older macOS.
+
+1. Open **Terminal**: press Cmd + Space, type `Terminal`, Enter.
+2. **Git**: type `git --version`. If macOS offers to install the "command line developer tools", click **Install**, wait, then run it again → `git version 2.x`
+3. **Python 3.12**: download "macOS 64-bit universal2 installer" for 3.12 from [python.org/downloads/macos](https://www.python.org/downloads/macos/) and open it.
+   When it finishes, open Finder → Applications → Python 3.12 → double-click **Install Certificates.command** (it lets Python download the face model).
+   Check: `python3.12 --version` → `Python 3.12.x`
+   (With Homebrew instead: `brew install python@3.12`.)
+
+**Linux** (Ubuntu 24.04 / Debian 13): `sudo apt install git python3.12-venv`, then `python3.12 --version` → `Python 3.12.x`
+
+Then go to [Run it](#run-it) (Windows) or [macOS / Linux](#macos--linux).
 
 ## Run it
 
@@ -107,8 +134,7 @@ and `.md` (what happened + numbers). The sample photo's run is `results\track-cr
 
 ### macOS / Linux
 
-The same three scripts as `.sh`, in Terminal. They need Python 3.12 (macOS: `brew install python@3.12` or python.org;
-Ubuntu: `sudo apt install python3.12-venv`).
+The same three scripts as `.sh`, in Terminal. They need Git and Python 3.12: see [First time?](#first-time-install-these-first).
 
 ```bash
 git clone https://github.com/nexomalabs/ai-reality-lab
@@ -157,7 +183,15 @@ Any photo with **one clear face** works: a selfie, a team photo crop, a portrait
 - `running scripts is disabled on this system`? That's Windows' default for `.ps1` files: run the `Set-ExecutionPolicy -Scope Process ...`
   line from "Run it" first. It only changes that one PowerShell window.
 - `Missing Python package: cv2`? You ran it with a Python that doesn't have the requirements: run `.\scripts\setup.ps1` once,
-  then use `.\.venv\Scripts\python.exe`.
+  then use `.\.venv\Scripts\python.exe` (macOS / Linux: `./scripts/setup.sh`, then `.venv/bin/python`).
+- `python` or `python3.12`: **command not found** (or the Microsoft Store opens)? Python isn't installed yet, or PowerShell / Terminal
+  was open during the install: do [First time?](#first-time-install-these-first) step 3, then open a new window.
+- `.venv was made with Python 3.x, it needs 3.12 or newer`? Install Python 3.12, delete the `.venv` folder
+  (macOS / Linux: `rm -rf .venv`), run the script again.
+- macOS, `CERTIFICATE_VERIFY_FAILED` while downloading the face model? Finder → Applications → Python 3.12 →
+  double-click **Install Certificates.command**, then run again.
+- macOS / Linux, `permission denied: ./scripts/...`? Run it through bash instead: `bash scripts/test-demo.sh`.
+- Linux, `ImportError: libGL.so.1`? `sudo apt install libgl1` (minimal installs and WSL don't have it).
 - Pressing **q** before the end keeps the last full run's `.png` and `.md` (only a full run saves them).
 - Model: YuNet, OpenCV Zoo, MIT license.
 
@@ -169,9 +203,9 @@ Any photo with **one clear face** works: a selfie, a team photo crop, a portrait
 | `demos/fetch_assets.py` | downloads the YuNet face model, checks SHA-256 (`track_crowd.py` calls it when the model is missing) |
 | `demos/sample/me.png` + `LICENSE.md` | the sample photo (not MIT: demo use only) |
 | `demos/assets/` | created on the first run: the face model + any photos you add (git-ignored) |
-| `scripts/setup.ps1` | `.venv` + `requirements.txt` + the face model; the other scripts run it first |
-| `scripts/test-demo.ps1` | the setup, then 9 checks |
-| `scripts/run-side-photo.ps1` | runs any `-Photo` (default: the sample) and explains the result |
+| `scripts/setup.ps1` · `setup.sh` | `.venv` + `requirements.txt` + the face model; the other scripts run it first |
+| `scripts/test-demo.ps1` · `test-demo.sh` | the setup, then 9 checks |
+| `scripts/run-side-photo.ps1` · `run-side-photo.sh` | runs any photo (default: the sample) and explains the result |
 | `results/track-crowd.png` + `.md` | the sample photo's run (the image above) |
 
 ## License
