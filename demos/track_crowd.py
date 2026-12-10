@@ -22,9 +22,9 @@ try:
     import numpy as np
 except ImportError as e:  # run with a Python that doesn't have the requirements yet
     sys.exit(f"Missing Python package: {e.name}. From the ai-reality-lab folder, run once:\n"
-             "    .\\scripts\\setup.ps1                          (creates .venv, installs requirements.txt)\n"
+             "    .\\scripts\\setup.ps1     (Windows)    or    ./scripts/setup.sh     (macOS / Linux)\n"
              "then:\n"
-             "    .\\.venv\\Scripts\\python.exe demos\\track_crowd.py")
+             "    .\\.venv\\Scripts\\python.exe demos\\track_crowd.py    or    .venv/bin/python demos/track_crowd.py")
 
 import fetch_assets  # same folder
 

@@ -18,12 +18,17 @@ if (-not (Test-Path $py)) {
         Fail "Couldn't create .venv: install Python 3.12 from python.org (tick 'Add python.exe to PATH'), then run this again."
     }
 }
+# numpy 2.5 needs Python 3.12+: an older one would fail later in pip with a confusing message
+& $py -c "import sys; sys.exit(sys.version_info < (3, 12))"
+if ($LASTEXITCODE -ne 0) {
+    Fail ".venv was made with Python $(& $py -c 'import platform; print(platform.python_version())'), it needs 3.12 or newer. Install Python 3.12 from python.org (tick 'Add python.exe to PATH'), delete the .venv folder, then run this again."
+}
 
 # installed and the pinned versions? (offline-friendly: pip only runs when something is missing or different)
 & $py -c "import importlib.metadata as m, sys; req = [l.split('==') for l in open('requirements.txt') if '==' in l and not l.startswith('#')]; sys.exit(any(m.version(n.strip()) != v.strip() for n, v in req))" 2>$null
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Installing requirements.txt (first run, about a minute) ..."
-    & $py -m pip install --quiet --disable-pip-version-check -r requirements.txt
+    & $py -m pip install --quiet --disable-pip-version-check --only-binary=:all: -r requirements.txt
     if ($LASTEXITCODE -ne 0) { Fail "pip install failed: check your internet connection, then run this again." }
 }
 
