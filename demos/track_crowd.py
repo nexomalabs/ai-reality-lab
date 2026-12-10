@@ -59,6 +59,9 @@ def person_sprite(photo):
     The AI finds the face first, so you can swap the photo without touching the code."""
     img = cv2.imread(str(photo))
     if img is None:
+        if photo.suffix.lower() in (".heic", ".heif"):  # iPhone photos: OpenCV can't open them
+            sys.exit(f"Can't read {photo.name}: HEIC photos aren't supported. Save it as .jpg first "
+                     "(Mac: Preview > File > Export > JPEG · Windows: Photos > Save as > .jpg), then run again with the .jpg.")
         sys.exit(f"Can't read {photo}" + ("  (it ships with the repo: git checkout demos/sample/me.png)" if photo == PHOTO else ""))
     if max(img.shape[:2]) > 1280:                    # big phone photos: shrink first, the face is still large enough
         f = 1280 / max(img.shape[:2])
@@ -352,7 +355,7 @@ def run(window, speed, photo):
           f"{MAX_PREDICT} frames ({MAX_PREDICT / FPS:.0f} s) · ignore detections more than {GATE} px from the prediction", "",
           "## What happened", "", "```", *[l.strip() for l in log], "```", "", "## Numbers", ""]
     md += [f"- {s}" for s in summary if s]
-    (RESULTS / f"{out}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (RESULTS / f"{out}.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")  # same bytes on Windows and macOS
     print(f"\nSaved results/{out}.mp4, results/{out}.png and results/{out}.md")
 
 

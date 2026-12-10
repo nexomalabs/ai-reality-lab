@@ -159,14 +159,34 @@ The equivalent of the Windows `.\.venv\Scripts\python.exe demos\track_crowd.py .
 
 Any photo with **one clear face** works: a selfie, a team photo crop, a portrait.
 
-```powershell
-.\scripts\run-side-photo.ps1 -Photo C:\path\to\my-photo.jpg                   # plays it and counts the state changes
-.\.venv\Scripts\python.exe demos\track_crowd.py --photo C:\path\to\my-photo.jpg  # or run it directly
-```
+1. **Pick a photo**: one face, looking at the camera, in good light, a close-up (`.jpg`, `.png`, `.webp` or `.bmp`).
+   iPhone photos are often `.HEIC`: convert it first. On a Mac: open it in Preview → File → Export → Format **JPEG**.
+   On Windows: open it in Photos → ⋯ → Save as → **.jpg**.
+2. **Open the `ai-reality-lab` folder** in PowerShell (Windows) or Terminal (macOS / Linux), the same as in [Run it](#run-it).
+3. **Type the command without the photo path**, then add the photo's path:
 
-```bash
-./scripts/run-side-photo.sh --photo ~/Pictures/my-photo.jpg                   # macOS / Linux
-```
+   | | Type this, then a space | Then add the photo's path |
+   |---|---|---|
+   | Windows | `.\scripts\run-side-photo.ps1 -Photo` | in File Explorer, right-click the photo → **Copy as path** → paste it |
+   | macOS / Linux | `./scripts/run-side-photo.sh --photo` | drag the photo from Finder into the Terminal window |
+
+   It looks like this:
+
+   ```powershell
+   .\scripts\run-side-photo.ps1 -Photo "C:\Users\you\Pictures\my-photo.jpg"
+   ```
+
+   ```bash
+   ./scripts/run-side-photo.sh --photo /Users/you/Pictures/my-photo.jpg
+   ```
+4. **Press Enter and watch.** A window plays the run (space = pause, q = quit). The terminal prints each decision, then:
+   `State changes: 6` = a clean run · far more than 6 = the face score sits on the 0.90 cut-off (read why below).
+5. **See the results** in the `results` folder, named after your photo: `track-crowd-my-photo.png` (4 snapshots),
+   `.md` (what happened + numbers) and `.mp4` (the whole run).
+
+No window wanted? Add `-NoWindow` (Windows) or `--no-window` (macOS / Linux). Slow motion: `-Speed 0.5` / `--speed 0.5`.
+The same run without the explanation at the end: `.\.venv\Scripts\python.exe demos\track_crowd.py --photo <path>`
+(macOS / Linux: `.venv/bin/python demos/track_crowd.py --photo <path>`).
 
 - The AI finds the face first, then the code cuts the same head-and-shoulders frame and scales the face to 90 px,
   so the room, the timing and the rules stay exactly the same. Only the **scores** change: that's the AI part.
