@@ -100,8 +100,12 @@ Then go to [Run it](#run-it) (Windows) or [macOS / Linux](#macos--linux).
 
 ## Run it
 
-Run every command from the `ai-reality-lab` folder (the one with this README), in PowerShell
-(on macOS / Linux: [the same in bash](#macos--linux)).
+**Choose your platform:** [Windows 11 (PowerShell)](#windows-11) · [macOS / Linux (Terminal)](#macos--linux)
+
+New to Git or Python? First follow [First time? Install these first](#first-time-install-these-first) for your
+computer. Then run the commands below from the `ai-reality-lab` folder (the one with this README).
+
+### Windows 11
 
 ```powershell
 git clone https://github.com/nexomalabs/ai-reality-lab
@@ -114,7 +118,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force   # lets this 
 You can also start with any other command below: the scripts set everything up on the first run, and `track_crowd.py`
 downloads the face model itself if it's missing.
 
-### Every command
+#### Windows commands
 
 | Command | What it does |
 |---|---|
@@ -134,7 +138,8 @@ and `.md` (what happened + numbers). The sample photo's run is `results\track-cr
 
 ### macOS / Linux
 
-The same three scripts as `.sh`, in Terminal. They need Git and Python 3.12: see [First time?](#first-time-install-these-first).
+Use Terminal and the `.sh` scripts. You need Git and Python 3.12 or newer; see
+[First time?](#first-time-install-these-first) if you haven't installed them yet.
 
 ```bash
 git clone https://github.com/nexomalabs/ai-reality-lab
@@ -145,7 +150,10 @@ cd ai-reality-lab
 ./scripts/run-side-photo.sh --photo ~/Pictures/me.jpg   # your photo (add --no-window or --speed 0.5 if you like)
 ```
 
-Any `.\.venv\Scripts\python.exe demos\track_crowd.py ...` command above is `.venv/bin/python demos/track_crowd.py ...` here.
+#### macOS / Linux commands
+
+The equivalent of the Windows `.\.venv\Scripts\python.exe demos\track_crowd.py ...` command is
+`.venv/bin/python demos/track_crowd.py ...`.
 
 ## Try it with your own photo
 
@@ -188,8 +196,10 @@ Any photo with **one clear face** works: a selfie, a team photo crop, a portrait
   was open during the install: do [First time?](#first-time-install-these-first) step 3, then open a new window.
 - `.venv was made with Python 3.x, it needs 3.12 or newer`? Install Python 3.12, delete the `.venv` folder
   (macOS / Linux: `rm -rf .venv`), run the script again.
-- macOS, `CERTIFICATE_VERIFY_FAILED` while downloading the face model? Finder → Applications → Python 3.12 →
-  double-click **Install Certificates.command**, then run again.
+- macOS, `CERTIFICATE_VERIFY_FAILED` while downloading the face model? If you installed Python from python.org,
+  open Finder → Applications → Python 3.12 → double-click **Install Certificates.command**, then run again.
+  If you installed Python with Homebrew, run
+  `export SSL_CERT_FILE="$(brew --prefix)/etc/ca-certificates/cert.pem"` in Terminal, then run the setup or test command again.
 - macOS / Linux, `permission denied: ./scripts/...`? Run it through bash instead: `bash scripts/test-demo.sh`.
 - Linux, `ImportError: libGL.so.1`? `sudo apt install libgl1` (minimal installs and WSL don't have it).
 - Pressing **q** before the end keeps the last full run's `.png` and `.md` (only a full run saves them).
