@@ -1,2 +1,4 @@
 # bash scripts must keep LF line endings, or macOS/Linux fail with "bad interpreter: ^M"
 *.sh text eol=lf
+# git hooks run through sh, also on Windows: LF only
+demos/agents/hooks/* text eol=lf

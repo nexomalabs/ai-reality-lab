@@ -1,0 +1,37 @@
+#!/bin/sh
+# post-checkout: get a NEW worktree ready, so an agent can run the app and the tests right away.
+#
+# Git passes 3 values: $1 = the previous HEAD, $2 = the new HEAD, $3 = 1 for a branch checkout.
+# After `git worktree add` there was no previous HEAD in that folder, so $1 is all zeros.
+# Hooks live in the main .git/hooks folder: one hook serves every worktree.
+
+case "$1" in
+  *[!0]*) exit 0 ;;   # a normal checkout or switch: nothing to do
+esac
+
+main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')   # the main worktree is always listed first
+here=$(git rev-parse --show-toplevel)
+[ "$main" = "$here" ] && exit 0
+
+echo "[post-checkout] new worktree: $here"
+
+# 1. Copy the git-ignored files named in .worktreeinclude (the same file name Claude Code and Codex read).
+#    One path per line, no wildcards in this small version. Only ignored files, never overwrite.
+if [ -f "$main/.worktreeinclude" ]; then
+  tr -d '\r' < "$main/.worktreeinclude" | grep -v '^[[:space:]]*#' | while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    if [ -f "$main/$f" ] && [ ! -e "$f" ] && git check-ignore -q "$f"; then
+      mkdir -p "$(dirname "$f")"
+      cp "$main/$f" "$f"
+      echo "[post-checkout]   copied $f"
+    fi
+  done
+fi
+
+# 2. Install dependencies. A Node project with pnpm: its shared store makes every extra worktree
+#    fast and small (hard links, not a new copy of node_modules). The demo shop has none.
+if [ -f pnpm-lock.yaml ]; then
+  pnpm install --frozen-lockfile
+fi
+
+echo "[post-checkout] ready"
