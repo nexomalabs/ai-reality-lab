@@ -10,3 +10,6 @@ results/*.mp4
 results/track-crowd-*
 # the talk's slides, speaker script and YouTube kit stay private (local only)
 presentation/
+
+# REAL3: the worktrees + stacked PRs playground (made by demos/agents/playground.py)
+playground/

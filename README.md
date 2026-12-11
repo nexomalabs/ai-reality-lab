@@ -13,6 +13,9 @@ The other demos (face detection vs light, a calculator vs a local AI, an approva
 
 <!-- ▶ Watch the talk: add the YouTube link here once the video is up -->
 
+**Also in this repo: episode 3, [AI coding agents in parallel + PRs a human can review](#episode-3-ai-agents-in-parallel-worktrees--prs-you-can-review-stacked-prs)**
+(Git worktrees, a `post-checkout` hook, stacked PRs). It needs only Git and Python, no AI.
+
 | Part | The idea |
 |---|---|
 | The better question | "Which AI should I use for this?" (engineers, managers, PhD students) → *should* AI solve this problem? |
@@ -237,6 +240,116 @@ The same run without the explanation at the end: `.\.venv\Scripts\python.exe dem
 | `scripts/test-demo.ps1` · `test-demo.sh` | the setup, then 9 checks |
 | `scripts/run-side-photo.ps1` · `run-side-photo.sh` | runs any photo (default: the sample) and explains the result |
 | `results/track-crowd.png` + `.md` | the sample photo's run (the image above) |
+| `demos/agents/` | episode 3: `playground.py` (fresh demo repo), `agent.py` (stand-in agent), `hooks/post-checkout`, `check.py` (20 checks), `shop/` + `replay/` (the demo app and the code the agent writes) |
+| `scripts/test-agents.ps1` · `test-agents.sh` | episode 3's 20 checks (Git + Python only) |
+| `results/real3-run.md` | episode 3's real output, step by step |
+| `playground/` | created by `playground.py` (git-ignored, safe to delete) |
+
+## Episode 3: AI agents in parallel (worktrees) + PRs you can review (stacked PRs)
+
+Coding agents write code faster than we can review it. That gives us two problems, and Git already has a fix for each:
+
+| Problem | Fix |
+|---|---|
+| 1. How do several agents work **in parallel** without overwriting each other? | **`git worktree`**: one folder per agent, one shared repo, plus a `post-checkout` hook so every new folder can run |
+| 2. How does a **human** review all that output? | **Stacked PRs**: one big change becomes small layers, reviewed and merged bottom-up |
+
+```
+ ONE REPO  (.git: commits, branches, config, hooks: shared by every worktree)
+   ├── playground/shop     [main]            you
+   ├── playground/shop-a   [agent/discount]  agent A   ┐ each folder: its own files,
+   └── playground/shop-b   [agent/tax]       agent B   ┘ its own HEAD and staging area
+
+ main ◄── coupons/1-rules ◄── coupons/2-checkout ◄── coupons/3-receipt
+          PR 1 · 128 lines     PR 2 · 94 lines        PR 3 · 82 lines      review + merge bottom-up
+```
+
+**No AI and no GitHub account needed.** `demos/agents/agent.py` is a stand-in agent with the same file habits as
+Claude Code or Codex: it **reads** the files, **thinks** for 8 seconds, **writes** its edits, runs the tests. Same result
+every run. Two of them in one folder reproduce a real lost update: agent A says *done, tests OK*, then agent B writes
+what it read 8 seconds earlier, and A's work is gone.
+
+### Run the test
+
+Needs only **Git** and **Python 3.12+** (the standard library: nothing to install). About a minute.
+
+```powershell
+.\scripts\test-agents.ps1        # Windows: 20 checks → ALL CHECKS PASSED
+```
+
+```bash
+./scripts/test-agents.sh         # macOS / Linux: the same 20 checks
+```
+
+The real output of every step is saved in [`results/real3-run.md`](results/real3-run.md).
+
+### Do it step by step (what the video does)
+
+Windows PowerShell, from the `ai-reality-lab` folder. On macOS / Linux use `python3` and `/` instead of `\`
+(for example `python3 ../agent.py discount`).
+
+**Problem 1: two agents, one folder**
+
+1. `python demos\agents\playground.py`: a fresh `playground\shop` repo (branch `main`, one commit, a `.env` that git ignores).
+2. `cd playground\shop`, then open a **second terminal** in the same folder.
+3. Terminal 1: `python ..\agent.py discount`. Within 8 seconds, terminal 2: `python ..\agent.py tax`.
+4. Agent A prints `tests: 3 tests OK` and `done`. Then agent B writes, and its tests fail in `test_discount`.
+   `python -m unittest` shows it: `AssertionError: 0 != 2000`. A's discount is gone, and nobody got an error.
+
+**Fix 1: one worktree per agent**
+
+5. Start fresh: `cd ..\..` in **both** terminals, then `python demos\agents\playground.py` and `cd playground\shop`.
+6. `git worktree add ..\shop-a -b agent/discount`, then `cd ..\shop-a` and `python app.py` → `ERROR: no .env`.
+   A worktree only gets **tracked** files.
+7. `cd ..\shop`, `git worktree remove ..\shop-a`, then install the hook:
+   `Copy-Item ..\hooks\post-checkout .git\hooks\` (macOS / Linux: `cp ../hooks/post-checkout .git/hooks/`).
+8. `git worktree add ..\shop-a agent/discount` and `git worktree add ..\shop-b -b agent/tax` → `[post-checkout] copied .env`.
+9. Terminal 1: `cd ..\shop-a` and `python ..\agent.py discount --commit`. Terminal 2: `cd ..\shop-b` and `python ..\agent.py tax --commit`.
+   Both finish green and commit on their own branch.
+10. `cd ..\shop`, then `git merge agent/discount agent/tax`, `python -m unittest` (5 tests OK) and `python app.py` (Total 155.50).
+11. Clean up: `git worktree remove ..\shop-a`. Delete `..\shop-b` by hand, and `git worktree list` marks it `prunable`.
+    Then `git worktree prune` forgets it.
+
+**Fix 2: a stack of small PRs**
+
+12. `git worktree add ..\shop-c -b coupons/1-rules`, then `cd ..\shop-c` and `python ..\agent.py coupons`: 7 files, 29 tests OK.
+13. See the one big PR: `git add -A`, then `git diff --cached --stat` (304 lines), then `git reset`.
+14. Make three layers, each on top of the one before:
+
+    ```powershell
+    git add coupons.py test_coupons.py;   git commit -m "Coupons 1/3: the rules"
+    git switch -c coupons/2-checkout
+    git add checkout.py test_checkout.py; git commit -m "Coupons 2/3: checkout"
+    git switch -c coupons/3-receipt
+    git add -A;                           git commit -m "Coupons 3/3: receipt + app --coupon"
+    git log --oneline --graph main..
+    ```
+15. A reviewer asks for a fix in layer 1 ("a coupon must still work on its last day"):
+    `git switch coupons/1-rules`, `python ..\agent.py review-fix --commit`, then `git switch coupons/3-receipt` and
+    `git rebase --update-refs coupons/1-rules`. Git moves layer 2 **and** layer 3 onto the fix.
+16. `python app.py --coupon WINTER25` → `TOTAL 129.58`.
+
+**On GitHub** (needs a repo you can push to): GitHub's `gh stack` extension does steps 14–15 for you and opens one PR per layer.
+`gh extension install github/gh-stack`, then `gh stack init coupons/1-rules coupons/2-checkout coupons/3-receipt`,
+`gh stack view`, `gh stack rebase`, `gh stack submit`. See [github/gh-stack](https://github.com/github/gh-stack).
+
+### Good to know (episode 3)
+
+- **Windows: `Can't delete the old playground`?** A terminal (or VS Code) is still inside a playground folder. Windows
+  won't delete a folder that is some program's current directory. `cd` out in every terminal, then run it again.
+  The same thing stops `git worktree remove`.
+- **Git hooks live in the main `.git\hooks`**: one hook serves every worktree. Git runs `post-checkout` after
+  `git worktree add` with the previous HEAD = **40 zeros** (there was none), which is how the hook knows a new folder was created.
+  `git worktree add --no-checkout` skips it.
+- **`.git\hooks` isn't committed.** To share a hook with your team, commit it (e.g. `scripts/hooks/post-checkout`) and run
+  `git config core.hooksPath scripts/hooks` once.
+- **Hooks run through `sh`, on Windows too** (Git for Windows ships it). Keep them LF-only: `.gitattributes` does that here.
+- **One branch, one worktree**: `git worktree add ..\shop-x main` → `fatal: 'main' is already used by worktree`.
+- **`git worktree remove` deletes ignored files too** (`.env`, `node_modules`): they don't count as work. Keep the originals in the main folder.
+- Keep worktrees **outside** the main folder (here: next to it), or git-ignore their folder (Claude Code uses `.claude/worktrees/`).
+- **Claude Code and Codex already do this:** `claude --worktree <name>` creates `.claude/worktrees/<name>` on branch
+  `worktree-<name>`, and both tools copy the git-ignored files listed in `.worktreeinclude`. The file in this demo uses the same name.
+- `git rebase --update-refs` needs Git 2.38 or newer. Tested with Git 2.55.
 
 ## License
 
