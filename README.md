@@ -11,7 +11,7 @@ The talk is about 11 minutes, given on stage, with **one live experiment** run o
 The other demos (face detection vs light, a calculator vs a local AI, an approval gate) are in the companion talk
 [ai-loss-job-lab](https://github.com/nexomalabs/ai-loss-job-lab).
 
-<!-- ▶ Watch the talk: add the YouTube link here once the video is up -->
+▶ **Watch the talk:** [AI or Algorithm? The Right Tool for the Job](https://www.youtube.com/watch?v=9NvwrsEUh7Q) (12 min, Nexoma Labs on YouTube)
 
 | Part | The idea |
 |---|---|
